@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/common/widgets/app_image.dart';
 import 'package:grace_and_gown_app/features/shop/products/models/products.dart';
 import 'package:grace_and_gown_app/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
@@ -45,7 +46,7 @@ class ProductCard extends StatelessWidget {
                   child: SizedBox(
                     width: double.infinity,
                     height: 155.h,
-                    child: Image.asset(product.image, fit: BoxFit.cover),
+                    child: AppImage(path: product.image),
                   ),
                 ),
                 // Above the card's own InkWell, so it carries its own
@@ -86,7 +87,7 @@ class ProductCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      product.price,
+                      product.priceLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

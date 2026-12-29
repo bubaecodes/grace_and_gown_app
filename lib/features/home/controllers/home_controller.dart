@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
-import 'package:grace_and_gown_app/features/dashboard/data/sample_products.dart';
+import 'package:grace_and_gown_app/features/category/data/gown_categories.dart';
+import 'package:grace_and_gown_app/features/shop/data/product_repository.dart';
 import 'package:grace_and_gown_app/features/shop/products/models/products.dart';
 import 'package:grace_and_gown_app/utils/states/load_state.dart';
 
@@ -13,36 +14,58 @@ extension HomeSortLabel on HomeSort {
         HomeSort.priceDescending => 'Price: high to low',
         HomeSort.name => 'Name: A to Z',
       };
+
+  /// The equivalent `sort` query value for `GET /products`. Kept here so the
+  /// UI vocabulary and the API vocabulary stay in one place.
+  String? get apiValue => switch (this) {
+        HomeSort.featured => null,
+        HomeSort.priceAscending => 'price_asc',
+        HomeSort.priceDescending => 'price_desc',
+        HomeSort.name => 'name',
+      };
 }
 
-/// Search query + sort state behind the home grid.
+/// Live catalogue state behind the home grid and the search screen.
 ///
-/// Reads the curated [SampleProducts.items] list — the same list the grid used
-/// before search existed, so with an empty query and [HomeSort.featured] the
-/// home screen renders exactly as it always did.
+/// Fetches the whole catalogue once via [ProductRepository], then filters
+/// and sorts locally — typing stays instant and both screens share one
+/// source of truth. Loading/error/retry flow through [state], which the
+/// screens already render via `AppLoadSwitch`.
 class HomeController extends GetxController {
   static HomeController get instance => Get.find();
 
   /// Live text in the search field.
   final RxString query = ''.obs;
 
-  /// Active sort — [HomeSort.featured] keeps the curated order untouched.
+  /// Active sort — [HomeSort.featured] keeps the server's order.
   final Rx<HomeSort> sort = HomeSort.featured.obs;
 
-  /// Where the grid is in its load cycle. Starts [LoadState.loading] and
-  /// settles on [LoadState.data] once `reload()` finishes.
+  /// Where the grid is in its load cycle.
   final Rx<LoadState> state = LoadState.loading.obs;
 
-  /// (Re)loads the grid's data.
-  ///
-  /// Currently a [Future.microtask] that flips straight to [LoadState.data]
-  /// — it exists so the screens already switch on [state]. API integration
-  /// replaces the body with a real fetch: `await` it, then `state.value =
-  /// LoadState.data`, and set [LoadState.error] in the catch.
+  /// The fetched catalogue (all pages), in server order.
+  final RxList<Product> products = <Product>[].obs;
+
+  /// Live categories for the chip row; falls back to [GownCategory.all].
+  final RxList<GownCategory> categories = <GownCategory>[].obs;
+
+  /// (Re)loads the grid's data from the API.
   Future<void> reload() async {
     state.value = LoadState.loading;
     try {
-      await Future<void>.microtask(() {});
+      final fetched = await ProductRepository.instance.fetchAllProducts();
+      if (isClosed) return;
+      products.assignAll(fetched);
+
+      // Categories are decoration for Home: a failure keeps the static
+      // fallback rather than taking down the whole grid.
+      try {
+        final live = await ProductRepository.instance.fetchCategories();
+        if (live.isNotEmpty) categories.assignAll(live);
+      } catch (_) {
+        // Keep whatever is already loaded.
+      }
+      if (categories.isEmpty) categories.assignAll(GownCategory.all);
       if (isClosed) return;
       state.value = LoadState.data;
     } catch (_) {
@@ -64,17 +87,15 @@ class HomeController extends GetxController {
   List<Product> get visibleProducts {
     final needle = query.value.trim().toLowerCase();
 
-    final filtered = SampleProducts.items.where((product) {
+    final filtered = products.where((product) {
       if (needle.isEmpty) return true;
       return product.name.toLowerCase().contains(needle) ||
           product.category.toLowerCase().contains(needle);
     }).toList();
 
     final int Function(Product, Product)? compare = switch (sort.value) {
-      HomeSort.priceAscending =>
-        (a, b) => _priceOf(a).compareTo(_priceOf(b)),
-      HomeSort.priceDescending =>
-        (a, b) => _priceOf(b).compareTo(_priceOf(a)),
+      HomeSort.priceAscending => (a, b) => a.price.compareTo(b.price),
+      HomeSort.priceDescending => (a, b) => b.price.compareTo(a.price),
       HomeSort.name =>
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       HomeSort.featured => null,
@@ -82,15 +103,5 @@ class HomeController extends GetxController {
 
     if (compare != null) filtered.sort(compare);
     return filtered;
-  }
-
-  /// Numeric value of a price like `'₦150,000 / 3 days'` → `150000`.
-  ///
-  /// Matches only the first run of digits, so the `/ 3 days` part never leaks
-  /// into the comparison.
-  static int _priceOf(Product product) {
-    final digits =
-        RegExp(r'\d[\d,]*').stringMatch(product.price)?.replaceAll(',', '');
-    return int.tryParse(digits ?? '') ?? 0;
   }
 }

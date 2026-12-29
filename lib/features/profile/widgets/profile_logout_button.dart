@@ -95,6 +95,6 @@ class ProfileLogoutButton extends StatelessWidget {
       ),
     );
 
-    if (confirmed == true) ProfileController.instance.logout();
+    if (confirmed == true) await ProfileController.instance.logout();
   }
 }

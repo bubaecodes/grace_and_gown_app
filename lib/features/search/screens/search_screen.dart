@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/common/widgets/app_state_views.dart';
+import 'package:grace_and_gown_app/common/widgets/product_grid_skeleton.dart';
 import 'package:grace_and_gown_app/features/home/controllers/home_controller.dart';
 import 'package:grace_and_gown_app/features/home/widgets/product_grid.dart';
 import 'package:grace_and_gown_app/features/search/controllers/search_screen_controller.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
+import 'package:grace_and_gown_app/utils/states/load_state.dart';
 
 /// Full-screen search — pushed by tapping the field on Home.
 ///
@@ -176,6 +178,17 @@ class _SearchScreenState extends State<SearchScreen> {
   /// the query without a manual rebuild.
   Widget _results(BuildContext context) {
     final query = _home.query.value.trim();
+    final loadState = _home.state.value;
+
+    // While the shared catalogue is loading, show the same product skeleton so
+    // search doesn't look empty/broken on first open.
+    if (loadState == LoadState.loading) {
+      return const SingleChildScrollView(child: ProductGridSkeleton());
+    }
+
+    if (loadState == LoadState.error) {
+      return AppErrorView(onRetry: _home.reload);
+    }
 
     if (query.isEmpty) {
       final recents = SearchScreenController.instance.recents;

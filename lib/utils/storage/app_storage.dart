@@ -17,7 +17,8 @@ class AppStorage {
   }
 
   static const _seenOnboardingKey = 'seen_onboarding';
-  static const _isLoggedInKey = 'is_logged_in';
+  static const _authTokenKey = 'auth_token';
+  static const _userJsonKey = 'user_json';
   static const _wishlistKey = 'wishlist_ids';
   static const _recentSearchesKey = 'recent_searches';
 
@@ -32,10 +33,41 @@ class AppStorage {
 
   // --- Session ---
 
-  /// Whether the user is signed in, so a relaunch can skip auth entirely.
-  static bool get isLoggedIn => _prefs?.getBool(_isLoggedInKey) ?? false;
+  /// The Sanctum bearer token for the current session. Null means signed
+  /// out — this single value *is* the session.
+  static String? get authToken => _prefs?.getString(_authTokenKey);
 
-  static set isLoggedIn(bool value) => _prefs?.setBool(_isLoggedInKey, value);
+  static set authToken(String? value) {
+    if (value == null) {
+      _prefs?.remove(_authTokenKey);
+    } else {
+      _prefs?.setString(_authTokenKey, value);
+    }
+  }
+
+  /// Cached `GET /user` payload (JSON), so the Profile tab can paint
+  /// instantly on a relaunch while a fresh fetch runs in the background.
+  static String? get userJson => _prefs?.getString(_userJsonKey);
+
+  static set userJson(String? value) {
+    if (value == null) {
+      _prefs?.remove(_userJsonKey);
+    } else {
+      _prefs?.setString(_userJsonKey, value);
+    }
+  }
+
+  /// Whether a usable session exists. Derived from the token rather than a
+  /// separate flag, so a stale flag can never strand a signed-out user —
+  /// and signing out is exactly [clearSession].
+  static bool get isLoggedIn => authToken?.isNotEmpty ?? false;
+
+  /// Drop everything session-scoped: token and cached user. Leaves
+  /// onboarding, wishlist and recent searches untouched.
+  static void clearSession() {
+    authToken = null;
+    userJson = null;
+  }
 
   // --- Wishlist ---
 

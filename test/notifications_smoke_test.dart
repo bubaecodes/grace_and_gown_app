@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_client.dart';
 import 'package:grace_and_gown_app/features/home/screens/home_screen.dart';
 import 'package:grace_and_gown_app/features/profile/controllers/notifications_controller.dart';
 import 'package:grace_and_gown_app/features/profile/screens/notifications_screen.dart';
+import 'helpers/fake_catalogue_client.dart';
 import 'package:grace_and_gown_app/utils/routes/app_pages.dart';
 
 Future<void> _pump(WidgetTester tester, {required Widget home}) async {
@@ -29,7 +31,11 @@ Future<void> _pump(WidgetTester tester, {required Widget home}) async {
 void main() {
   // GetX registrations outlive a single testWidgets body, so reset to the
   // seeded state instead of inheriting whatever the last test left behind.
-  setUp(() => Get.reset());
+  setUp(() {
+    Get.reset();
+    ApiClient.clientOverride = FakeCatalogueClient();
+  });
+  tearDown(() => ApiClient.clientOverride = null);
 
   testWidgets('renders the seeded notifications', (tester) async {
     await _pump(tester, home: const NotificationsScreen());

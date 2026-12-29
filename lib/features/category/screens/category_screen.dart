@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/common/widgets/app_entrance.dart';
+import 'package:grace_and_gown_app/common/widgets/app_image.dart';
 import 'package:grace_and_gown_app/common/widgets/app_state_views.dart';
+import 'package:grace_and_gown_app/common/widgets/category_grid_skeleton.dart';
 import 'package:grace_and_gown_app/features/category/controllers/category_controller.dart';
 import 'package:grace_and_gown_app/features/category/data/gown_categories.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
@@ -56,7 +58,9 @@ class GownsScreen extends StatelessWidget {
                 return AppLoadSwitch(
                   state: controller.state.value,
                   onRetry: controller.reload,
-                  data: (context) => const _CategoryGrid(),
+                  loading: const CategoryGridSkeleton(),
+                  data: (context) =>
+                      _CategoryGrid(categories: controller.categories),
                 );
               }),
             ],
@@ -70,7 +74,9 @@ class GownsScreen extends StatelessWidget {
 /// Two-up grid, matching the ProductGrid gutter (12) so both screens feel
 /// like the same layout system.
 class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid();
+  const _CategoryGrid({required this.categories});
+
+  final List<GownCategory> categories;
 
   @override
   Widget build(BuildContext context) {
@@ -85,10 +91,10 @@ class _CategoryGrid extends StatelessWidget {
         // Same staggered zoom-in as the product grids, capped at index 8
         // (400ms) — the category list is short, so every card still feels
         // like it arrives in sequence.
-        for (var i = 0; i < GownCategory.all.length; i++)
+        for (var i = 0; i < categories.length; i++)
           AppEntrance(
             delay: Duration(milliseconds: 50 * (i > 8 ? 8 : i)),
-            child: _CategoryCard(category: GownCategory.all[i]),
+            child: _CategoryCard(category: categories[i]),
           ),
       ],
     );
@@ -117,7 +123,7 @@ class _CategoryCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(category.cover, fit: BoxFit.cover),
+            AppImage(path: category.cover),
             // Bottom-up scrim keeps the title readable over any photo.
             const DecoratedBox(
               decoration: BoxDecoration(

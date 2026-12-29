@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/common/widgets/app_entrance.dart';
 import 'package:grace_and_gown_app/common/widgets/app_state_views.dart';
+import 'package:grace_and_gown_app/common/widgets/product_grid_skeleton.dart';
 import 'package:grace_and_gown_app/features/home/controllers/home_controller.dart';
 import 'package:grace_and_gown_app/features/home/widgets/category_row.dart';
 import 'package:grace_and_gown_app/features/home/widgets/home_header.dart';
@@ -77,6 +78,7 @@ class _HomeGrid extends StatelessWidget {
       return AppLoadSwitch(
         state: home.state.value,
         onRetry: home.reload,
+        loading: const ProductGridSkeleton(),
         data: (context) {
           if (products.isEmpty) {
             return _NoResults(query: home.query.value);

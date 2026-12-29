@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_exception.dart';
+import 'package:grace_and_gown_app/features/auth/data/auth_repository.dart';
 import 'package:grace_and_gown_app/utils/routes/routes.dart';
 import 'package:grace_and_gown_app/utils/toasts/custom_snackbar.dart';
 import 'package:grace_and_gown_app/utils/validators/validation.dart';
@@ -57,23 +59,37 @@ class SignupController extends GetxController {
     if (!formKey.currentState!.validate()) return;
 
     isLoading.value = true;
-    /// TODO: replace with a real backend call, e.g.
-    /// FirebaseAuth.instance.createUserWithEmailAndPassword(...)
-    await Future.delayed(const Duration(seconds: 2));
-    isLoading.value = false;
+    try {
+      await AuthRepository.instance.signup(
+        fullName: fullNameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        password: passwordController.text,
+      );
 
-    CustomSnackBar.showSafe(
-      title: 'Account Created',
-      message:
-      'We sent a verification code to ${emailController.text.trim()}.',
-      type: ToastificationType.success,
-    );
+      CustomSnackBar.showSafe(
+        title: 'Account Created',
+        message:
+        'We sent a verification code to ${emailController.text.trim()}.',
+        type: ToastificationType.success,
+      );
 
-    /// Pass the REAL typed email to the Verify Email screen
-    Get.toNamed(
-      Routes.verifyEmailScreen,
-      arguments: emailController.text.trim(),
-    );
+      /// Pass the REAL typed email to the Verify Email screen
+      Get.toNamed(
+        Routes.verifyEmailScreen,
+        arguments: emailController.text.trim(),
+      );
+    } on ApiException catch (e) {
+      // 422 carries the envelope message — duplicate email, weak password,
+      // bad phone — straight from the server.
+      CustomSnackBar.showSafe(
+        title: 'Sign Up Failed',
+        message: e.message,
+        type: ToastificationType.error,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override

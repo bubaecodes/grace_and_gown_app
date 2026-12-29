@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/common/widgets/app_state_views.dart';
+import 'package:grace_and_gown_app/common/widgets/product_grid_skeleton.dart';
 import 'package:grace_and_gown_app/features/category/data/gown_categories.dart';
 import 'package:grace_and_gown_app/features/home/widgets/product_grid.dart';
+import 'package:grace_and_gown_app/features/shop/data/product_repository.dart';
+import 'package:grace_and_gown_app/features/shop/products/models/products.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
 import 'package:grace_and_gown_app/utils/states/load_state.dart';
 
@@ -11,9 +14,8 @@ import 'package:grace_and_gown_app/utils/states/load_state.dart';
 /// from a chip on the home screen, and popped by the back arrow.
 ///
 /// Stateful because this screen owns its load cycle: the category arrives via
-/// `Get.arguments` and the products are "fetched" on mount. API integration
-/// replaces the [_load] body with a real request (set [LoadState.error] in
-/// the catch); nothing else changes.
+/// `Get.arguments` and its products are fetched from `/products` on mount.
+/// [LoadState.error] in the catch drives the existing retry button.
 class CategoryProductsScreen extends StatefulWidget {
   const CategoryProductsScreen({super.key});
 
@@ -25,6 +27,7 @@ class CategoryProductsScreen extends StatefulWidget {
 class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
   late final GownCategory _category;
   LoadState _state = LoadState.loading;
+  List<Product> _products = <Product>[];
 
   @override
   void initState() {
@@ -33,12 +36,19 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
     _load();
   }
 
+  /// Fetches this category's products from `/products?category=...` (all
+  /// pages). The existing load-state switch handles loading/error/retry.
   Future<void> _load() async {
     setState(() => _state = LoadState.loading);
     try {
-      await Future<void>.microtask(() {});
+      final fetched = await ProductRepository.instance.fetchAllProducts(
+        category: _category.label,
+      );
       if (!mounted) return;
-      setState(() => _state = LoadState.data);
+      setState(() {
+        _products = fetched;
+        _state = LoadState.data;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() => _state = LoadState.error);
@@ -47,7 +57,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final products = _category.products;
+    final products = _products;
 
     return Scaffold(
       backgroundColor: AppColors.authScaffold(context),
@@ -90,7 +100,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               ),
               SizedBox(height: 6.h),
               Text(
-                '${products.length} pieces in this category.',
+                '${_state == LoadState.data ? products.length : _category.count} pieces in this category.',
                 style: TextStyle(
                   fontSize: 14.sp,
                   height: 1.5,
@@ -103,6 +113,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
               AppLoadSwitch(
                 state: _state,
                 onRetry: _load,
+                loading: const ProductGridSkeleton(),
                 data: (context) {
                   if (products.isEmpty) {
                     return _EmptyCategory(category: _category);

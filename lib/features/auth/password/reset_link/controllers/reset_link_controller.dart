@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_exception.dart';
+import 'package:grace_and_gown_app/features/auth/data/auth_repository.dart';
 import 'package:grace_and_gown_app/utils/routes/routes.dart';
 import 'package:grace_and_gown_app/utils/toasts/custom_snackbar.dart';
 import 'package:toastification/toastification.dart';
@@ -36,16 +38,27 @@ class ResetLinkController extends GetxController {
     });
   }
 
-  void resendEmail() {
+  Future<void> resendEmail() async {
     if (secondsRemaining.value > 0) return;
 
-    /// TODO: call the backend to resend the reset link
-    CustomSnackBar.showSafe(
-      title: 'Email Resent',
-      message: 'We sent a new reset link to ${email.value}.',
-      type: ToastificationType.success,
-    );
+    try {
+      await AuthRepository.instance.resendReset(email: email.value);
 
+      CustomSnackBar.showSafe(
+        title: 'Code Resent',
+        message: 'We sent a new reset code to ${email.value}.',
+        type: ToastificationType.success,
+      );
+    } on ApiException catch (e) {
+      // 429 carries the server's 30s cooldown message.
+      CustomSnackBar.showSafe(
+        title: 'Could Not Resend',
+        message: e.message,
+        type: ToastificationType.error,
+      );
+    }
+
+    // Restart either way, mirroring the server cooldown.
     startResendCountdown();
   }
 

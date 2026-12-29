@@ -1,23 +1,23 @@
 import 'package:grace_and_gown_app/features/shop/products/models/products.dart';
 
-/// Static demo inventory — swap for your backend later.
+/// Fixture catalogue — kept for deterministic widget tests only.
 ///
-/// Paths use `gown_28..gown_41` on purpose: those are the ~30–250KB .jpg
-/// versions. `gown_1..27` are ~2.3MB PNGs, which would put ~32MB of images
-/// behind this grid.
-///
-/// `imageAspect` values are the real width ÷ height of each asset, measured
-/// from the files — keep them in sync if you replace an image.
+/// The app renders live `/products` data; these 74 entries let tests assert
+/// stable names ("Aurelia Lace Gown", ...) without touching the network.
+/// Images are the bundled `gown_28..gown_41` jpgs (the small versions), so
+/// [AppImage] keeps using assets for them instead of fetching over HTTP.
 class SampleProducts {
   SampleProducts._();
 
-  /// The curated catalogue shown on the home grid.
+  /// The curated catalogue used by the search/filter tests.
   static const List<Product> items = [
     Product(
-      id: 'g28',
+      id: 28,
       name: 'Aurelia Lace Gown',
       category: 'White',
-      price: '₦150,000 / 3 days',
+      price: 150000,
+      priceLabel: '₦150,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_28.jpg',
       imageAspect: 0.4626, // 736 x 1591
       description:
@@ -27,10 +27,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g29',
+      id: 29,
       name: 'Odette Ball Gown',
       category: 'White',
-      price: '₦185,000 / 3 days',
+      price: 185000,
+      priceLabel: '₦185,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_29.jpg',
       imageAspect: 0.7502, // 1024 x 1365
       description:
@@ -40,10 +42,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g30',
+      id: 30,
       name: 'Celeste Mermaid',
       category: 'White',
-      price: '₦165,000 / 3 days',
+      price: 165000,
+      priceLabel: '₦165,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_30.jpg',
       imageAspect: 0.8017, // 736 x 918
       description:
@@ -53,10 +57,12 @@ class SampleProducts {
       availability: 'Limited',
     ),
     Product(
-      id: 'g31',
+      id: 31,
       name: 'Amara Trad Set',
       category: 'Trad',
-      price: '₦95,000 / 2 days',
+      price: 95000,
+      priceLabel: '₦95,000 / 2 days',
+      rentalDays: 2,
       image: 'assets/images/category/gown_31.jpg',
       imageAspect: 0.8, // 960 x 1200
       description:
@@ -66,10 +72,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g32',
+      id: 32,
       name: 'Bianca Satin Gown',
       category: 'Reception',
-      price: '₦130,000 / 3 days',
+      price: 130000,
+      priceLabel: '₦130,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_32.jpg',
       imageAspect: 0.8, // 736 x 920
       description:
@@ -79,10 +87,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g33',
+      id: 33,
       name: 'Rosalind A-Line',
       category: 'White',
-      price: '₦140,000 / 3 days',
+      price: 140000,
+      priceLabel: '₦140,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_33.jpg',
       imageAspect: 0.75, // 1152 x 1536
       description:
@@ -92,10 +102,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g34',
+      id: 34,
       name: 'Court Signature Set',
       category: 'Court',
-      price: '₦75,000 / 1 day',
+      price: 75000,
+      priceLabel: '₦75,000 / 1 day',
+      rentalDays: 1,
       image: 'assets/images/category/gown_34.jpg',
       imageAspect: 0.8077, // 735 x 910
       description:
@@ -105,10 +117,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g35',
+      id: 35,
       name: 'Ivory Tea-Length',
       category: 'White',
-      price: '₦88,000 / 2 days',
+      price: 88000,
+      priceLabel: '₦88,000 / 2 days',
+      rentalDays: 2,
       image: 'assets/images/category/gown_35.jpg',
       imageAspect: 0.8077, // 735 x 910
       description:
@@ -118,10 +132,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g36',
+      id: 36,
       name: 'Zara Beaded Gown',
       category: 'Reception',
-      price: '₦175,000 / 3 days',
+      price: 175000,
+      priceLabel: '₦175,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_36.jpg',
       imageAspect: 0.75, // 600 x 800
       description:
@@ -131,10 +147,12 @@ class SampleProducts {
       availability: 'Reserved',
     ),
     Product(
-      id: 'g37',
+      id: 37,
       name: 'Nneka George Set',
       category: 'Trad',
-      price: '₦110,000 / 2 days',
+      price: 110000,
+      priceLabel: '₦110,000 / 2 days',
+      rentalDays: 2,
       image: 'assets/images/category/gown_37.jpg',
       imageAspect: 0.6399, // 375 x 586
       description:
@@ -144,10 +162,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g38',
+      id: 38,
       name: 'Grace Column Gown',
       category: 'White',
-      price: '₦155,000 / 3 days',
+      price: 155000,
+      priceLabel: '₦155,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_38.jpg',
       imageAspect: 0.8005, // 1200 x 1499
       description:
@@ -157,10 +177,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g39',
+      id: 39,
       name: 'Pearl Accessories Set',
       category: 'Accessories',
-      price: '₦35,000 / 2 days',
+      price: 35000,
+      priceLabel: '₦35,000 / 2 days',
+      rentalDays: 2,
       image: 'assets/images/category/gown_39.jpg',
       imageAspect: 0.802, // 1199 x 1495
       description:
@@ -170,10 +192,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g40',
+      id: 40,
       name: 'Vera Draped Gown',
       category: 'Reception',
-      price: '₦145,000 / 3 days',
+      price: 145000,
+      priceLabel: '₦145,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_40.jpg',
       imageAspect: 0.8043, // 1200 x 1492
       description:
@@ -183,10 +207,12 @@ class SampleProducts {
       availability: 'Available',
     ),
     Product(
-      id: 'g41',
+      id: 41,
       name: 'Seraphine Corset Gown',
       category: 'White',
-      price: '₦195,000 / 3 days',
+      price: 195000,
+      priceLabel: '₦195,000 / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_41.jpg',
       imageAspect: 0.8106, // 736 x 908
       description:
@@ -197,9 +223,8 @@ class SampleProducts {
     ),
   ];
 
-  /// Every image in `assets/images/category` (gown_1 … gown_74) as a product, in
-  /// numeric order. The 14 curated items above keep their real data; the rest
-  /// get generated entries built from [_generatedAspects].
+  /// Every fixture image as a product, in numeric order. The 14 curated
+  /// entries above keep their real data; the rest get generated entries.
   static final List<Product> all = _buildAll();
 
   /// Real width ÷ height for the images that have no curated entry.
@@ -218,20 +243,13 @@ class SampleProducts {
   };
 
   static List<Product> _buildAll() {
-    final curated = {
-      for (final p in items) int.parse(p.id.substring(1)): p,
-    };
-
+    final curated = {for (final p in items) p.id: p};
     return List.unmodifiable([
       for (var n = 1; n <= 74; n++) curated[n] ?? _generate(n),
     ]);
   }
 
-  /// Placeholder entry for an image that has no hand-written data yet.
-  ///
-  /// Categories rotate rather than defaulting to 'White', so stock is spread
-  /// across the five categories shown on the Category tab and no card there
-  /// ends up empty. See `GownCategories.all` for the labels these must match.
+  /// Categories rotate so stock is spread across the five category cards.
   static const List<String> _generatedCategories = [
     'White',
     'Court',
@@ -242,13 +260,18 @@ class SampleProducts {
 
   static Product _generate(int n) {
     final ext = n <= 27 ? 'png' : 'jpg'; // gown_1..27 are PNG, the rest JPEG
-    final price = 90 + (n % 6) * 15; // ₦90k–₦165k, deterministic variety
+    final price = (90 + (n % 6) * 15) * 1000;
 
     return Product(
-      id: 'g$n',
+      id: n,
       name: 'Gown ${n.toString().padLeft(2, '0')}',
       category: _generatedCategories[n % _generatedCategories.length],
-      price: '₦$price,000 / 3 days',
+      price: price,
+      priceLabel: '₦${price.toString().replaceAllMapped(
+            RegExp(r'(\d)(?=(\d{3})+$)'),
+            (match) => '${match.group(1)},',
+          )} / 3 days',
+      rentalDays: 3,
       image: 'assets/images/category/gown_$n.$ext',
       imageAspect: _generatedAspects[n] ?? 0.8,
       description:

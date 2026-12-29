@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/common/widgets/app_primary_button.dart';
 import 'package:grace_and_gown_app/common/widgets/app_text_form_field.dart';
 import 'package:grace_and_gown_app/features/auth/login/controllers/login_controller.dart';
 import 'package:grace_and_gown_app/features/auth/login/widgets/login_footer.dart';
@@ -104,23 +105,14 @@ class _LoginFormState extends State<LoginForm> {
             ),
             SizedBox(height: 14.h,),
 
-            InkWell(
-              onTap: () => controller.login(_formKey),
-              child: Container(
-                height: 65.h,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: AppColors.sageGreen,
-                  border: Border.all(color: AppColors.accent(context),),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Center(
-                  child: Text(
-                    'Login',
-                    style: (Theme.of(context).textTheme.headlineLarge ?? const TextStyle())
-                        .copyWith(color: AppColors.white, fontSize: 17.sp, fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center,
-                  ),
+            Obx(
+              () => AppPrimaryButton(
+                text: 'Login',
+                isLoading: controller.isLoading.value,
+                onTap: () => controller.login(
+                  _formKey,
+                  email: _emailController.text.trim(),
+                  password: _passwordController.text,
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/common/widgets/app_state_views.dart';
+import 'package:grace_and_gown_app/common/widgets/product_grid_skeleton.dart';
 import 'package:grace_and_gown_app/features/home/widgets/product_grid.dart';
 import 'package:grace_and_gown_app/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
@@ -57,6 +58,7 @@ class WishlistScreen extends StatelessWidget {
                 return AppLoadSwitch(
                   state: wishlist.state.value,
                   onRetry: wishlist.reload,
+                  loading: const ProductGridSkeleton(),
                   data: (context) {
                     if (favorites.isEmpty) {
                       return _EmptyWishlist(context: context);

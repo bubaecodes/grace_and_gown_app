@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_client.dart';
 import 'package:grace_and_gown_app/features/home/screens/home_screen.dart';
 import 'package:grace_and_gown_app/features/home/widgets/product_grid.dart';
 import 'package:grace_and_gown_app/features/search/controllers/search_screen_controller.dart';
 import 'package:grace_and_gown_app/features/search/screens/search_screen.dart';
 import 'package:grace_and_gown_app/features/shop/products/screens/product_details_screen.dart';
+import 'helpers/fake_catalogue_client.dart';
 import 'package:grace_and_gown_app/utils/routes/app_pages.dart';
 import 'package:grace_and_gown_app/utils/storage/app_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,12 +46,15 @@ Future<void> _openSearch(WidgetTester tester) async {
 void main() {
   setUp(() async {
     Get.reset();
+    ApiClient.clientOverride = FakeCatalogueClient();
     // AppStorage silently no-ops without a backing store, so the recents
     // persistence assertions below need the mock store first.
     SharedPreferences.setMockInitialValues({});
     await AppStorage.init();
     AppStorage.recentSearches = const [];
   });
+
+  tearDown(() => ApiClient.clientOverride = null);
 
   testWidgets('tapping the home field opens the search screen',
       (tester) async {

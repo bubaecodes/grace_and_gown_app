@@ -2,26 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/features/category/data/gown_categories.dart';
+import 'package:grace_and_gown_app/features/home/controllers/home_controller.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
 import 'package:grace_and_gown_app/utils/routes/routes.dart';
 
-/// Home-screen chip row. Same five categories as the Category tab — tapping a
+/// Home-screen chip row. Same live categories as the Category tab — tapping a
 /// chip opens that category's nested product list instead of a toast.
 class CategoryRow extends StatelessWidget {
   const CategoryRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final categories = GownCategory.all;
-
-    return Row(
-      children: [
-        for (var i = 0; i < categories.length; i++) ...[
-          if (i > 0) SizedBox(width: 8.w),
-          Expanded(child: _CategoryChip(category: categories[i])),
+    // Registered by HomeScreen; `Get.put` is a no-op if already live.
+    final home = Get.put(HomeController());
+    return Obx(() {
+      final loaded = home.categories;
+      final categories = loaded.isEmpty ? GownCategory.all : loaded;
+      return Row(
+        children: [
+          for (var i = 0; i < categories.length; i++) ...[
+            if (i > 0) SizedBox(width: 8.w),
+            Expanded(child: _CategoryChip(category: categories[i])),
+          ],
         ],
-      ],
-    );
+      );
+    });
   }
 }
 

@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_exception.dart';
+import 'package:grace_and_gown_app/features/auth/data/auth_repository.dart';
 import 'package:grace_and_gown_app/utils/routes/routes.dart';
-import 'package:grace_and_gown_app/utils/storage/app_storage.dart';
 import 'package:grace_and_gown_app/utils/toasts/custom_snackbar.dart';
 import 'package:toastification/toastification.dart';
 
@@ -39,16 +40,28 @@ class VerifyEmailController extends GetxController {
     });
   }
 
-  void resendEmail() {
+  Future<void> resendEmail() async {
     if (secondsRemaining.value > 0) return;
 
-    /// TODO: call the backend to resend the verification code
-    CustomSnackBar.showSafe(
-      title: 'Code Resent',
-      message: 'We sent a new code to ${email.value}.',
-      type: ToastificationType.success,
-    );
+    try {
+      await AuthRepository.instance.resendCode(email: email.value);
 
+      CustomSnackBar.showSafe(
+        title: 'Code Resent',
+        message: 'We sent a new code to ${email.value}.',
+        type: ToastificationType.success,
+      );
+    } on ApiException catch (e) {
+      // 429 carries the server's cooldown message; show it verbatim.
+      CustomSnackBar.showSafe(
+        title: 'Could Not Resend',
+        message: e.message,
+        type: ToastificationType.error,
+      );
+    }
+
+    // Restart the countdown either way — mirroring the server's 60s
+    // cooldown keeps the link disabled instead of hammering the endpoint.
     startResendCountdown();
   }
 
@@ -63,24 +76,34 @@ class VerifyEmailController extends GetxController {
       );
       return;
     }
+    if (isLoading.value) return;
 
     isLoading.value = true;
-    /// TODO: replace with a real backend call, e.g.
-    /// FirebaseAuth.instance.currentUser?.verifyBeforeUpdateEmail(...)
-    await Future.delayed(const Duration(seconds: 2));
-    isLoading.value = false;
+    try {
+      // The server answers with a fresh token+user, so a successful
+      // verify both activates the account and signs the user in — the
+      // repository persists that session.
+      await AuthRepository.instance.verifyEmail(
+        email: email.value,
+        code: codeController.text.trim(),
+      );
 
-    CustomSnackBar.showSafe(
-      title: 'Email Verified',
-      message: 'Your email has been verified successfully!',
-      type: ToastificationType.success,
-    );
+      CustomSnackBar.showSafe(
+        title: 'Email Verified',
+        message: 'Your email has been verified successfully!',
+        type: ToastificationType.success,
+      );
 
-    // Signed up and verified — remember the session so the next launch
-    // skips auth entirely.
-    AppStorage.isLoggedIn = true;
-
-    Get.offAllNamed(Routes.dashboardScreen);
+      Get.offAllNamed(Routes.dashboardScreen);
+    } on ApiException catch (e) {
+      CustomSnackBar.showSafe(
+        title: 'Verification Failed',
+        message: e.message,
+        type: ToastificationType.error,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override

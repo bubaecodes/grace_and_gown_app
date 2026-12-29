@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:grace_and_gown_app/common/widgets/app_entrance.dart';
+import 'package:grace_and_gown_app/common/widgets/app_image.dart';
 import 'package:grace_and_gown_app/common/widgets/app_primary_button.dart';
 import 'package:grace_and_gown_app/features/shop/products/controllers/product_detail_controller.dart';
 import 'package:grace_and_gown_app/utils/constants/colors.dart';
@@ -134,10 +135,7 @@ class ProductDetailScreen extends StatelessWidget {
                             child: Container(
                               color: AppColors.fieldFill(context),
                               alignment: Alignment.center,
-                              child: Image.asset(
-                                product.image,
-                                fit: BoxFit.cover,
-                              ),
+                              child: AppImage(path: product.image),
                             ),
                           ),
                         ),
@@ -168,7 +166,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 ),
                                 SizedBox(width: 10.w),
                                 Text(
-                                  product.price,
+                                  product.priceLabel,
                                   style: TextStyle(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.w800,

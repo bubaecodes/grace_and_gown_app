@@ -2,10 +2,12 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_client.dart';
 import 'package:grace_and_gown_app/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:grace_and_gown_app/features/dashboard/screens/dashboard_screen.dart';
 import 'package:grace_and_gown_app/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:grace_and_gown_app/features/wishlist/screens/wishlist_screen.dart';
+import 'helpers/fake_catalogue_client.dart';
 
 Future<void> _pump(WidgetTester tester) async {
   tester.view.physicalSize = const Size(440 * 3, 976 * 3);
@@ -42,6 +44,9 @@ void _resetSessionState() {
 }
 
 void main() {
+  setUp(() => ApiClient.clientOverride = FakeCatalogueClient());
+  tearDown(() => ApiClient.clientOverride = null);
+
   testWidgets('hearting a card makes the gown appear on the wishlist tab',
       (tester) async {
     await _pump(tester);

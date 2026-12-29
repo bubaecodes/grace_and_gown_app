@@ -1,14 +1,14 @@
 import 'package:get/get.dart';
-import 'package:grace_and_gown_app/features/dashboard/data/sample_products.dart';
+import 'package:grace_and_gown_app/features/home/controllers/home_controller.dart';
 import 'package:grace_and_gown_app/features/shop/products/models/products.dart';
 import 'package:grace_and_gown_app/utils/states/load_state.dart';
 
 /// Shared wishlist state for the session.
 ///
 /// Stores product **ids** rather than instances so toggling from the card,
-/// the product-details heart or the wishlist itself always agrees. The list
-/// resolves against [SampleProducts.all] (the single catalogue), keeping
-/// favourites in catalogue order no matter where they were added.
+/// the product-details heart or the wishlist itself always agrees. Ids are
+/// integers now (the API's `/products` shape); they resolve against the
+/// catalogue loaded by [HomeController].
 ///
 /// Registered by [DashboardScreen] — popping a pushed route (details,
 /// category) won't dispose it; logging out of the dashboard will, which
@@ -17,18 +17,12 @@ class WishlistController extends GetxController {
   static WishlistController get instance => Get.find();
 
   /// Ids of the products the user has hearted.
-  final RxSet<String> favoriteIds = <String>{}.obs;
+  final RxSet<int> favoriteIds = <int>{}.obs;
 
-  /// Where the list is in its load cycle. Starts [LoadState.loading] and
-  /// settles on [LoadState.data] once `reload()` finishes.
+  /// Where the list is in its load cycle.
   final Rx<LoadState> state = LoadState.loading.obs;
 
-  /// (Re)loads the saved list.
-  ///
-  /// A [Future.microtask] for now — it exists so the screen already switches
-  /// on [state]. API integration replaces the body with a real fetch of the
-  /// user's saved ids: `await` it, flip to [LoadState.data], and set
-  /// [LoadState.error] in the catch.
+  /// (Re)loads the saved list. Phase 3 replaces this with `/wishlist`.
   Future<void> reload() async {
     state.value = LoadState.loading;
     try {
@@ -48,7 +42,7 @@ class WishlistController extends GetxController {
   }
 
   /// Whether [id] is favourited. Reactive: safe to call inside `Obx`.
-  bool isFavorite(String id) => favoriteIds.contains(id);
+  bool isFavorite(int id) => favoriteIds.contains(id);
 
   /// Add the product if it isn't saved, remove it if it is.
   void toggle(Product product) {
@@ -58,8 +52,10 @@ class WishlistController extends GetxController {
   }
 
   /// The saved products, in catalogue order.
-  List<Product> get favorites => [
-        for (final product in SampleProducts.all)
-          if (favoriteIds.contains(product.id)) product,
-      ];
+  List<Product> get favorites {
+    // `Get.put` is a no-op when Home is already live; it also covers tests
+    // that pump the Wishlist tab on its own.
+    final products = Get.put(HomeController()).products;
+    return products.where((p) => favoriteIds.contains(p.id)).toList();
+  }
 }

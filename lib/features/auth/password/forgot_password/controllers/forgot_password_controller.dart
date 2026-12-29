@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_exception.dart';
+import 'package:grace_and_gown_app/features/auth/data/auth_repository.dart';
 import 'package:grace_and_gown_app/utils/routes/routes.dart';
 import 'package:grace_and_gown_app/utils/toasts/custom_snackbar.dart';
 import 'package:toastification/toastification.dart';
@@ -25,18 +27,25 @@ class ForgotPasswordController extends GetxController {
     }
 
     isLoading.value = true;
-    /// TODO: replace with a real backend call, e.g.
-    /// FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-    await Future.delayed(const Duration(seconds: 2));
-    isLoading.value = false;
+    try {
+      await AuthRepository.instance.forgotPassword(email: email);
 
-    CustomSnackBar.showSafe(
-      title: 'Reset Link Sent',
-      message: 'Check your inbox for the password reset link.',
-      type: ToastificationType.success,
-    );
+      CustomSnackBar.showSafe(
+        title: 'Reset Code Sent',
+        message: 'Check your inbox for the password reset code.',
+        type: ToastificationType.success,
+      );
 
-    Get.toNamed(Routes.resetLinkScreen, arguments: email);
+      Get.toNamed(Routes.resetLinkScreen, arguments: email);
+    } on ApiException catch (e) {
+      CustomSnackBar.showSafe(
+        title: 'Could Not Send Code',
+        message: e.message,
+        type: ToastificationType.error,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override

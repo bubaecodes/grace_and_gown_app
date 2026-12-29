@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:grace_and_gown_app/core/network/api_client.dart';
 import 'package:grace_and_gown_app/features/bookings/controllers/bookings_controller.dart';
 import 'package:grace_and_gown_app/features/bookings/controllers/payment_controller.dart';
 import 'package:grace_and_gown_app/features/bookings/screens/bookings_screen.dart';
@@ -9,6 +10,7 @@ import 'package:grace_and_gown_app/features/bookings/screens/payment_screen.dart
 import 'package:grace_and_gown_app/features/dashboard/controllers/dashboard_controller.dart';
 import 'package:grace_and_gown_app/features/dashboard/screens/dashboard_screen.dart';
 import 'package:grace_and_gown_app/features/wishlist/controllers/wishlist_controller.dart';
+import 'helpers/fake_catalogue_client.dart';
 import 'package:grace_and_gown_app/utils/routes/app_pages.dart';
 import 'package:toastification/toastification.dart';
 
@@ -63,6 +65,9 @@ Future<void> _goToTab(WidgetTester tester, String label) async {
 }
 
 void main() {
+  setUp(() => ApiClient.clientOverride = FakeCatalogueClient());
+  tearDown(() => ApiClient.clientOverride = null);
+
   testWidgets('bookings tab shows the seeded fitting and try-on list',
       (tester) async {
     await _pump(tester);
